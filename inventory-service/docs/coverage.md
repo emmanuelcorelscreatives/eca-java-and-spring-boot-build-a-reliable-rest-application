@@ -36,5 +36,8 @@ Remaining requirements / honest limits:
 Use each companion's prerequisites and finite limits. Do not invoke a successful
 suite again merely to bundle materials or silently substitute ready-only health.
 Do not paste original standalone entities over current migrations/adapters.
-Original5–17 resource citation gaps and parent download/adoption decisions remain;
-new narration drafts are private and are not adopted course source.
+For lessons 5–17, follow the lesson README navigation to the coherent app;
+the original handouts remain reference materials, not drop-in replacements.
+The complete materials download is available alongside the retained originals.
+Lessons 18–49 now have course script/scene text; that does not establish native
+narration, video, or additional lab execution.
