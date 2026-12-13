@@ -40,23 +40,45 @@ The first command prints `First: reserved=3, remaining=5`, `Source stock: 8`,
 rejections. The second ends `Summary: 7 passed, 0 failed` and fails nonzero
 if a check disagrees.
 
-The web service binds **127.0.0.1, random free port** by default. Read the actual
-port from the startup log. In a second terminal set, for example,
-`BASE=http://127.0.0.1:49123` using **your** reported port, not this example:
+The default in-memory service binds **127.0.0.1, random free port**. For
+this exercise, start a fresh process and use the port printed in its startup
+log. In a second terminal, set the loopback origin below, replacing `49123`
+with your actual port.
 
-```sh
+**Ubuntu Bash** — read stock, then submit one reservation:
+
+```bash
+BASE=http://127.0.0.1:49123
 curl --max-time 5 -i "$BASE/api/inventory/PEN-01"
 curl --max-time 5 -i "$BASE/api/reservations" -H 'Content-Type: application/json' \
   -d '{"sku":"PEN-01","quantity":3}'
-# Read Location from the POST response; on a fresh process it is /api/reservations/1.
-curl --max-time 5 -i "$BASE/api/reservations/1"
-curl --max-time 5 -i "$BASE/api/inventory/PEN-01"
-curl --max-time 5 -i "$BASE/actuator/health"
 ```
 
-Use `curl.exe` in PowerShell and `$env:BASE` instead of `$BASE` if setting an
-environment variable there. Expected stock is 10 initially and 7 after reserving
-3; POST returns 201 plus Location, GET returns 200 and the same reservation.
+Only after a `201`, copy the relative `Location` path from that response.
+Run the following in the same Bash terminal; enter the path at the prompt. Do not
+assume the reservation ID is `1` or resend the POST to get the header again.
+
+```bash
+printf 'Location from the 201 response: '
+IFS= read -r LOCATION
+if [[ ! $LOCATION =~ ^/api/reservations/[0-9]+$ ]]; then
+  printf '%s\n' 'Invalid Location; no follow-up requests sent. Do not resend the POST.' >&2
+else
+  curl --max-time 5 -i "$BASE$LOCATION"
+  curl --max-time 5 -i "$BASE/api/inventory/PEN-01"
+  curl --max-time 5 -i "$BASE/actuator/health"
+fi
+```
+
+Windows PowerShell equivalent: use `Invoke-WebRequest` with `ConvertTo-Json`
+for the POST body, then read `Headers['Location']` from that response and
+validate the same relative numeric-ID path before the GET.
+
+On a fresh process, expect stock 10 initially and 7 after one successful
+reservation for 3. The GET to the returned Location should be `200` with the
+same reservation ID, SKU and quantity as the POST response body.
+If the POST times out or returns anything other than `201`, record what happened
+and stop the exercise without resending it; a timeout does not prove no write.
 Ctrl-C stops **your own** process. Restart deliberately resets every reservation
 and stock to ten: it is **not recovery**. Never point these commands at Studio.
 
