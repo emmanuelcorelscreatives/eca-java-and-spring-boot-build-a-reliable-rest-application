@@ -1,0 +1,143 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 7: Challenge and review: Modern Java foundations
+Resource: Inventory rule challenge runner
+Purpose: Provides a runnable Java review harness for the required empty, invalid, boundary, and unchanged-state cases.
+
+File: src/main/java/com/example/inventory/InventoryRuleChallenge.java
+
+Adjust only the package and established exception or class names when your project uses different names.
+
+package com.example.inventory;
+
+import java.util.Map;
+
+public final class InventoryRuleChallenge {
+    private static final String SKU = "SKU-RED";
+    private static int passed;
+    private static int failed;
+
+    private InventoryRuleChallenge() {
+    }
+
+    public static void main(String[] args) {
+        expectFailure(
+                "empty inventory rejects reservation",
+                ItemNotFoundException.class,
+                () -> new InventoryRules(Map.of()).reserve(SKU, 1));
+
+        expectFailure(
+                "negative quantity is invalid",
+                InvalidQuantityException.class,
+                () -> rulesWithFive().reserve(SKU, -1));
+
+        expectFailure(
+                "zero quantity is invalid",
+                InvalidQuantityException.class,
+                () -> rulesWithFive().reserve(SKU, 0));
+
+        expectRemaining(
+                "minimum valid quantity leaves four",
+                4,
+                () -> rulesWithFive().reserve(SKU, 1));
+
+        expectRemaining(
+                "exact stock leaves zero",
+                0,
+                () -> rulesWithFive().reserve(SKU, 5));
+
+        InventoryRules aboveStock = rulesWithFive();
+        expectFailure(
+                "one above stock is rejected",
+                InsufficientStockException.class,
+                () -> aboveStock.reserve(SKU, 6));
+
+        expectValue(
+                "failed reservation leaves stock unchanged",
+                5,
+                () -> aboveStock.available(SKU));
+
+        System.out.printf("Summary: %d passed, %d failed%n", passed, failed);
+        if (failed > 0) {
+            System.exit(1);
+        }
+    }
+
+    private static InventoryRules rulesWithFive() {
+        return new InventoryRules(Map.of(SKU, 5));
+    }
+
+    private static void expectFailure(
+            String label,
+            Class<? extends RuntimeException> expectedType,
+            IntAction action) {
+        try {
+            int observed = action.run();
+            fail(label, "expected " + expectedType.getSimpleName()
+                    + " but returned " + observed);
+        } catch (RuntimeException exception) {
+            if (expectedType.isInstance(exception)) {
+                pass(label, exception.getClass().getSimpleName());
+            } else {
+                fail(label, "expected " + expectedType.getSimpleName()
+                        + " but threw " + exception.getClass().getSimpleName());
+            }
+        }
+    }
+
+    private static void expectRemaining(
+            String label,
+            int expected,
+            IntAction action) {
+        try {
+            int observed = action.run();
+            if (observed == expected) {
+                pass(label, "expected " + expected + ", observed " + observed);
+            } else {
+                fail(label, "expected " + expected + ", observed " + observed);
+            }
+        } catch (RuntimeException exception) {
+            fail(label, "expected " + expected + " but threw "
+                    + exception.getClass().getSimpleName());
+        }
+    }
+
+    private static void expectValue(
+            String label,
+            int expected,
+            IntAction action) {
+        expectRemaining(label, expected, action);
+    }
+
+    private static void pass(String label, String detail) {
+        passed++;
+        System.out.printf("PASS | %s | %s%n", label, detail);
+    }
+
+    private static void fail(String label, String detail) {
+        failed++;
+        System.out.printf("FAIL | %s | %s%n", label, detail);
+    }
+
+    @FunctionalInterface
+    private interface IntAction {
+        int run();
+    }
+}
+
+Corrected decision section for InventoryRules.reserve:
+
+Integer available = quantities.get(sku);
+if (available == null) {
+    throw new ItemNotFoundException(sku);
+}
+if (requestedQuantity <= 0) {
+    throw new InvalidQuantityException(requestedQuantity);
+}
+if (requestedQuantity > available) {
+    throw new InsufficientStockException(sku, requestedQuantity, available);
+}
+
+int remaining = available - requestedQuantity;
+quantities.put(sku, remaining);
+return remaining;
+
+Verified course plan date: 2026-11-04

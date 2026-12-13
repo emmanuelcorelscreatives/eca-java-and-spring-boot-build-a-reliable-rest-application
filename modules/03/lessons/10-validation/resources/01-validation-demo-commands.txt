@@ -1,0 +1,26 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 10: Validation
+Resource: validation-demo-commands
+Purpose: Run the application and repeat the two invalid reservation requests demonstrated in the lesson.
+
+# macOS or Linux: start the application
+./mvnw spring-boot:run
+
+# Windows: start the application
+mvnw.cmd spring-boot:run
+
+# Run these requests from a second macOS or Linux terminal.
+
+# Invalid quantity
+curl -sS -o response.json -w "status=%{http_code}\n" -X POST http://localhost:8080/api/reservations -H "Content-Type: application/json" -d '{"sku":"CHAIR-BLACK","quantity":0}' && cat response.json && printf '\n'
+
+# Missing required sku
+curl -sS -o response.json -w "status=%{http_code}\n" -X POST http://localhost:8080/api/reservations -H "Content-Type: application/json" -d '{"quantity":2}' && cat response.json && printf '\n'
+
+# Check each response for:
+# status=400
+# code: VALIDATION_FAILED
+# message: Request validation failed
+# path: /api/reservations
+# a violations entry naming the invalid or missing field
+
+Verified course plan date: 2026-11-04

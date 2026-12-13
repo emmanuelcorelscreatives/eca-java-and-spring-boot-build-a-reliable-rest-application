@@ -1,0 +1,23 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 12: Guided build: Spring Boot and REST
+Resource: Successful-path commands
+Purpose: Run the service and inspect the inventory, creation, and reservation retrieval responses.
+
+From the Maven project directory, start the application in one terminal:
+mvn spring-boot:run
+
+In a second POSIX-shell terminal, use these commands in order:
+curl -i http://localhost:8080/api/inventory/PEN-01
+curl -i -X POST http://localhost:8080/api/reservations -H 'Content-Type: application/json' -d '{"sku":"PEN-01","quantity":3}'
+
+Read the Location header returned by POST and request that path on localhost:8080. On a fresh run of this example, it will ordinarily be:
+curl -i http://localhost:8080/api/reservations/1
+
+Then request the updated item:
+curl -i http://localhost:8080/api/inventory/PEN-01
+
+PowerShell alternative for the POST body:
+curl.exe -i -X POST http://localhost:8080/api/reservations -H "Content-Type: application/json" -d '{"sku":"PEN-01","quantity":3}'
+
+Use curl.exe explicitly in PowerShell so the command invokes curl rather than a shell alias. Only expect the initial quantity of ten if the application has just started and no reservation has yet been made.
+
+Verified course plan date: 2026-11-04

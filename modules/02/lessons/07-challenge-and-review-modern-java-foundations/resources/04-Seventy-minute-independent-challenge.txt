@@ -1,0 +1,39 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 7: Challenge and review: Modern Java foundations
+Resource: Seventy-minute independent challenge
+Purpose: Guides independent verification and correction of the learner's runnable Stage 1 Java rules.
+
+Total practice time: approximately 70 minutes
+
+10 minutes — Predict before running
+[ ] Write expected outcomes for empty inventory.
+[ ] Write expected outcomes for quantities -1 and 0.
+[ ] Write expected outcomes for 1 of 5, 5 of 5, and 6 of 5.
+[ ] Write the expected stock state after the rejected request.
+
+20 minutes — Build the runnable review
+[ ] Adapt the challenge runner to the existing package and class names.
+[ ] Give each case a fresh inventory instance unless the case checks aftermath.
+[ ] Print the case name, expected outcome, and observed outcome.
+[ ] Return a nonzero process status when any case fails.
+
+15 minutes — Run and diagnose
+[ ] Compile from the documented project root.
+[ ] Run every case without changing the rule first.
+[ ] Copy the first observed results into the worksheet.
+[ ] Identify the exact condition responsible for each mismatch.
+
+15 minutes — Correct and repeat
+[ ] Make one narrow correction.
+[ ] Compile and rerun the complete matrix.
+[ ] Confirm unrelated cases still behave as expected.
+[ ] Repeat only when another reproduced mismatch remains.
+
+10 minutes — Add a state sequence
+[ ] Start with SKU-RED containing 1 unit.
+[ ] Reserve 1 and confirm that 0 remains.
+[ ] Attempt to reserve 1 again.
+[ ] Confirm the second request is rejected.
+[ ] Confirm the available quantity remains 0.
+[ ] Save the input, first result, final result, and correction reason.
+
+Verified course plan date: 2026-11-04

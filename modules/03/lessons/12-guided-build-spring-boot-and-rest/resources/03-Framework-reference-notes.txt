@@ -1,0 +1,15 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 12: Guided build: Spring Boot and REST
+Resource: Framework reference notes
+Purpose: Official documentation supporting the example’s framework and build choices.
+
+Spring Boot 4.1.2 lists Java 17 as its minimum supported Java version and Maven 3.6.3 or later for its build support. ([docs.spring.io](https://docs.spring.io/spring-boot/system-requirements.html?utm_source=openai))
+
+The Spring Boot application tutorial uses spring-boot-starter-webmvc for a Maven web application. ([docs.spring.io](https://docs.spring.io/spring-boot/tutorial/first-application/index.html?utm_source=openai))
+
+Spring’s REST guide shows a record returned by a controller being written as JSON. ([spring.io](https://spring.io/guides/gs/rest-service/?utm_source=openai))
+
+Spring MVC documents @RequestBody conversion and ResponseEntity control of status and headers. ([docs.spring.io](https://docs.spring.io/spring/reference/7.1/web/webmvc/mvc-controller/ann-methods/requestbody.html?utm_source=openai))
+
+The Spring Boot Maven plugin provides the spring-boot:run goal. ([docs.spring.io](https://docs.spring.io/spring-boot/reference/using/running-your-application.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,128 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 8: Dependency injection
+Resource: Dependency-injection example files
+Purpose: A small, runnable Maven example to adapt into the existing inventory project. Spring’s documentation supports the constructor-injection and component-scanning pattern; its Maven documentation supports the web starter and run command. ([docs.spring.io](https://docs.spring.io/spring-boot/reference/using/spring-beans-and-dependency-injection.html?utm_source=openai))
+
+Keep your existing inventory-rule files. If your project already has Spring Boot build configuration or uses another parent, merge the needed dependency rather than replacing its pom.xml. This standalone example uses package example.inventory; change every package declaration and matching directory together if your project uses another top-level package.
+
+pom.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.2</version>
+    </parent>
+    <groupId>example</groupId>
+    <artifactId>inventory-service</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+
+src/main/java/example/inventory/InventoryRepository.java
+package example.inventory;
+
+import java.util.OptionalInt;
+
+public interface InventoryRepository {
+    OptionalInt findAvailable(String sku);
+}
+
+src/main/java/example/inventory/InMemoryInventoryRepository.java
+package example.inventory;
+
+import java.util.Map;
+import java.util.OptionalInt;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class InMemoryInventoryRepository implements InventoryRepository {
+    private final Map<String, Integer> stock = Map.of("SKU-1", 5);
+
+    @Override
+    public OptionalInt findAvailable(String sku) {
+        Integer available = stock.get(sku);
+        return available == null ? OptionalInt.empty() : OptionalInt.of(available);
+    }
+}
+
+src/main/java/example/inventory/InventoryService.java
+package example.inventory;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class InventoryService {
+    private final InventoryRepository repository;
+
+    public InventoryService(InventoryRepository repository) {
+        this.repository = repository;
+    }
+
+    public int availableFor(String sku) {
+        return repository.findAvailable(sku)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown stock item: " + sku));
+    }
+}
+
+src/main/java/example/inventory/InventoryController.java
+package example.inventory;
+
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class InventoryController {
+    private final InventoryService service;
+
+    public InventoryController(InventoryService service) {
+        this.service = service;
+    }
+
+    public int availableFor(String sku) {
+        return service.availableFor(sku);
+    }
+}
+
+src/main/java/example/inventory/InventoryApplication.java
+package example.inventory;
+
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
+@SpringBootApplication
+public class InventoryApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(InventoryApplication.class, args);
+    }
+
+    @Bean
+    ApplicationRunner wiringCheck(InventoryController controller) {
+        return args -> System.out.println("wiring check: " + controller.availableFor("SKU-1"));
+    }
+}
+
+Run from the directory containing pom.xml:
+mvn spring-boot:run
+
+Look for the line beginning wiring check: and compare its value with the example map. Stop the application with Control-C. When merging these files into your existing project, keep your earlier inventory and reservation rules in the service layer rather than replacing them with this lookup-only example.
+
+Verified course plan date: 2026-11-04

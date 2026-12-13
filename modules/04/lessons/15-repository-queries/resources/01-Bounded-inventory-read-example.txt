@@ -1,0 +1,76 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 15: Repository queries
+Resource: Bounded inventory read example
+Purpose: Copyable example of the record, repository query, service bound, and inventory list route.
+
+Example assumptions: InventoryItem is your existing JPA entity in package com.example.inventory. It has a Long id, a String sku, and an int availableQuantity. Match these names and types to your own entity. Keep your established route and response wrapper if they differ from this example.
+
+src/main/java/com/example/inventory/InventoryListRow.java
+package com.example.inventory;
+
+public record InventoryListRow(String sku, int availableQuantity) {}
+
+src/main/java/com/example/inventory/InventoryRepository.java
+package com.example.inventory;
+
+import java.util.List;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+public interface InventoryRepository extends JpaRepository<InventoryItem, Long> {
+    @Query("""
+        select new com.example.inventory.InventoryListRow(i.sku, i.availableQuantity)
+        from InventoryItem i
+        order by i.id asc
+        """)
+    List<InventoryListRow> findInventoryList(Pageable pageable);
+}
+
+src/main/java/com/example/inventory/InventoryService.java
+package com.example.inventory;
+
+import java.util.List;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
+@Service
+public class InventoryService {
+    private final InventoryRepository inventoryRepository;
+
+    public InventoryService(InventoryRepository inventoryRepository) {
+        this.inventoryRepository = inventoryRepository;
+    }
+
+    public List<InventoryListRow> listInventory() {
+        return inventoryRepository.findInventoryList(PageRequest.of(0, 20));
+    }
+}
+
+Example controller read method, to place in or adapt to your existing controller:
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/inventory")
+public class InventoryController {
+    private final InventoryService inventoryService;
+
+    public InventoryController(InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
+    }
+
+    @GetMapping
+    public List<InventoryListRow> listInventory() {
+        return inventoryService.listInventory();
+    }
+}
+
+Optional local HTTP request when the application has a running database:
+GET http://localhost:8080/inventory
+
+Inspect the actual response for no more than 20 objects and only the agreed inventory-list fields. Do not infer the database's total inventory count from this first bounded range.
+
+Verified course plan date: 2026-11-04

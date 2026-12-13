@@ -1,0 +1,7 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 5: Build and dependencies
+Resource: Official build references
+Purpose: Identify the authoritative documentation behind the selected project layout and build configuration.
+
+Apache Maven documents the standard `src/main/java`, `src/test/java`, and `target` layout. ([maven.apache.org](https://maven.apache.org/guides/introduction/introduction-to-the-standard-directory-layout?utm_source=openai)) Its Java-targeting guidance describes `maven.compiler.release` and pinning the compiler plugin. ([maven.apache.org](https://maven.apache.org/guides/getting-started/maven-in-five-minutes?utm_source=openai)) The Maven Wrapper documentation describes generating wrapper files and selecting a Maven version. ([maven.apache.org](https://maven.apache.org/tools/wrapper/maven-wrapper-plugin/wrapper-mojo.html?utm_source=openai)) Maven Surefire documents running JUnit tests through the test lifecycle. ([maven.apache.org](https://maven.apache.org/surefire/maven-surefire-plugin/usage.html?utm_source=openai)) Eclipse Temurin provides JDK 21 downloads for supported platform selections. ([adoptium.net](https://adoptium.net/temurin/releases?version=21&utm_source=openai))
+
+Verified course plan date: 2026-11-04

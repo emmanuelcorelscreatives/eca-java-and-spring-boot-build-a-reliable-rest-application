@@ -1,0 +1,57 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 17: Transaction boundaries
+Resource: PostgreSQL rollback probe
+Purpose: Force a reservation-write failure and compare committed stock and reservation rows before and after.
+
+Use the isolated PostgreSQL database. This example assumes inventory_items(id, available), reservations(item_id), and an existing item 42 with available = 5. Adapt table and column names to your migration. The real InventoryRepository must remain connected to that database. The example assumes Spring Framework support for @MockitoBean.
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@SpringBootTest
+class ReservationBoundaryTest {
+    @Autowired ReservationService service;
+    @Autowired JdbcTemplate jdbc;
+    @MockitoBean(enforceOverride = true)
+    ReservationRepository reservationRepository;
+
+    @Test
+    void failedReservationWriteDoesNotCommitStockChange() {
+        int beforeStock = stock();
+        int beforeReservations = reservationCount();
+        assertEquals(5, beforeStock);
+
+        when(reservationRepository.saveAndFlush(any(Reservation.class)))
+            .thenThrow(new IllegalStateException("Simulated reservation insert failure"));
+
+        assertThrows(IllegalStateException.class,
+            () -> service.reserve(42L, 1));
+
+        verify(reservationRepository).saveAndFlush(any(Reservation.class));
+        assertEquals(beforeStock, stock());
+        assertEquals(beforeReservations, reservationCount());
+    }
+
+    private int stock() {
+        return jdbc.queryForObject(
+            "SELECT available FROM inventory_items WHERE id = 42",
+            Integer.class);
+    }
+
+    private int reservationCount() {
+        return jdbc.queryForObject(
+            "SELECT count(*) FROM reservations WHERE item_id = 42",
+            Integer.class);
+    }
+}
+
+Do not annotate the probe test with @Transactional: its own rollback would obscure the service boundary. For a Maven-wrapper project, run: ./mvnw -Dtest=ReservationBoundaryTest test. In PowerShell, use .\mvnw.cmd -Dtest=ReservationBoundaryTest test. Inspect the actual test result; the assertions compare database reads made on opposite sides of the failed service call.
+
+Verified course plan date: 2026-11-04

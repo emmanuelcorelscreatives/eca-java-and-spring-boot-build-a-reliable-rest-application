@@ -1,0 +1,40 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 11: Configuration profiles
+Resource: Configuration profile example and run notes
+Purpose: Copyable non-secret property values, launch commands, and observations to check.
+
+Place these four files directly in src/main/resources.
+
+application.properties
+spring.application.name=reservation-service
+logging.level.root=INFO
+
+application-local.properties
+server.port=8081
+logging.level.org.springframework.web=DEBUG
+
+application-test.properties
+server.port=8082
+logging.level.org.springframework.web=WARN
+
+application-deploy.properties
+server.port=8090
+logging.level.org.springframework.web=INFO
+
+Run from the Maven project directory. Stop each running application with Control-C before starting the next one.
+
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+Check: active profile local; web server port 8081.
+
+mvn spring-boot:run -Dspring-boot.run.profiles=test
+Check: active profile test; web server port 8082.
+
+mvn spring-boot:run -Dspring-boot.run.profiles=deploy
+Check: active profile deploy; web server port 8090. This is still a local run.
+
+Optional one-run override:
+mvn spring-boot:run -Dspring-boot.run.profiles=local -Dspring-boot.run.arguments=--server.port=8181
+Check: active profile local; web server port 8181. The property file still says 8081.
+
+Record the profile and bound port actually observed for each run. Keep spring.profiles.active out of the profile-specific files; supply the intended profile at launch.
+
+Verified course plan date: 2026-11-04

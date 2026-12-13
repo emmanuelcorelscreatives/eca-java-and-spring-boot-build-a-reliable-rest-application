@@ -1,0 +1,37 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 13: Challenge and review: Spring Boot and REST
+Resource: Reservation contract review requests
+Purpose: Provide repeatable sample requests for the primary Linux shell demonstration.
+
+Adapt /api/inventory, /api/reservations, the JSON property names, port, and PEN-01 to the documented route and a SKU actually present in your running in-memory service. Do not substitute an expected response for a real response. Save each JSON block in the named file, without its filename line.
+
+valid.json
+{"sku":"PEN-01","quantity":1}
+
+zero.json
+{"sku":"PEN-01","quantity":0}
+
+missing-quantity.json
+{"sku":"PEN-01"}
+
+malformed.json
+{"sku":"PEN-01","quantity":
+
+wrong-type.json
+{"sku":"PEN-01","quantity":"several"}
+
+Start the Maven-based example in one terminal:
+./mvnw spring-boot:run
+
+In a second terminal, inspect inventory:
+curl -sS -i "http://localhost:8080/api/inventory"
+
+Send each request from the directory containing its JSON file:
+curl -sS -i -X POST -H "Content-Type: application/json" --data-binary "@valid.json" "http://localhost:8080/api/reservations" | tee valid.response.txt
+curl -sS -i -X POST -H "Content-Type: application/json" --data-binary "@zero.json" "http://localhost:8080/api/reservations" | tee zero.response.txt
+curl -sS -i -X POST -H "Content-Type: application/json" --data-binary "@missing-quantity.json" "http://localhost:8080/api/reservations" | tee missing-quantity.response.txt
+curl -sS -i -X POST -H "Content-Type: application/json" --data-binary "@malformed.json" "http://localhost:8080/api/reservations" | tee malformed.response.txt
+curl -sS -i -X POST -H "Content-Type: application/json" --data-binary "@wrong-type.json" "http://localhost:8080/api/reservations" | tee wrong-type.response.txt
+
+On Windows PowerShell, invoke curl.exe rather than the PowerShell curl alias and use Tee-Object -FilePath FILE in place of tee FILE. If the project uses Gradle, start it with its existing Gradle wrapper task rather than the Maven command. Recheck inventory around a rejected request if your documented inventory route exposes the relevant stock value.
+
+Verified course plan date: 2026-11-04

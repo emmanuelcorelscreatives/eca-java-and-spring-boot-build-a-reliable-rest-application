@@ -1,0 +1,105 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 7: Challenge and review: Modern Java foundations
+Resource: Expected-versus-observed review worksheet
+Purpose: Retains the challenge inputs, first observations, final observations, correction reasons, and evidence limits.
+
+STAGE 1 INVENTORY RULE REVIEW
+
+Project revision or file state:
+Date:
+Reviewer:
+
+Compile command:
+./mvnw -q -DskipTests compile
+
+Run command:
+java -cp target/classes com.example.inventory.InventoryRuleChallenge
+
+CASE RECORD
+
+1. Empty inventory
+Input: empty inventory, SKU-RED, requested quantity 1
+Expected: ItemNotFoundException
+First observed:
+Final observed:
+Result:
+
+2. Negative quantity
+Input: SKU-RED with 5 available, requested quantity -1
+Expected: InvalidQuantityException
+First observed:
+Final observed:
+Result:
+
+3. Zero quantity
+Input: SKU-RED with 5 available, requested quantity 0
+Expected: InvalidQuantityException
+First observed:
+Final observed:
+Result:
+
+4. Minimum valid quantity
+Input: SKU-RED with 5 available, requested quantity 1
+Expected: successful result with 4 remaining
+First observed:
+Final observed:
+Result:
+
+5. Exact-stock boundary
+Input: SKU-RED with 5 available, requested quantity 5
+Expected: successful result with 0 remaining
+First observed:
+Final observed:
+Result:
+
+6. One above stock
+Input: SKU-RED with 5 available, requested quantity 6
+Expected: InsufficientStockException
+First observed:
+Final observed:
+Result:
+
+7. State after rejected request
+Input: read SKU-RED after the rejected request for 6 from 5
+Expected: 5 still available
+First observed:
+Final observed:
+Result:
+
+CORRECTION RECORD
+
+Correction 1
+Mismatch:
+Code changed:
+Reason:
+Cases rerun:
+Observed result after correction:
+
+Correction 2
+Mismatch:
+Code changed:
+Reason:
+Cases rerun:
+Observed result after correction:
+
+UNRESOLVED RESULT, IF ANY
+Case:
+Actual output:
+Expected decision:
+Reason still unresolved:
+
+EVIDENCE LIMIT
+This record demonstrates only the listed single-process Java rule scenarios with the recorded code state, commands, and inputs.
+
+FINAL REVIEW
+[ ] Project compiles from the documented root.
+[ ] Every required case prints an individual outcome.
+[ ] Empty inventory behavior agrees with the contract.
+[ ] Negative and zero quantities are rejected.
+[ ] One unit and exact stock are accepted.
+[ ] One above stock is rejected.
+[ ] Rejected reservation leaves stock unchanged.
+[ ] First and final observations are retained.
+[ ] Every correction has a reason.
+[ ] Final summary matches the individual results.
+
+Verified course plan date: 2026-11-04

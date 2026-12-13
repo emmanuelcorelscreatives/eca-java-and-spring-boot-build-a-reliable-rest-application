@@ -1,0 +1,23 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 2: Types and records
+Resource: JShell practice commands
+Purpose: Reproduce the construction and boundary examples after saving InventoryTypes.jsh.
+
+Run jshell from the directory containing InventoryTypes.jsh, then enter:
+/open InventoryTypes.jsh
+/types
+var sku = new Sku("SKU-42");
+var inventory = new InventoryInput(sku, new StockUnits(0));
+inventory.onHand().value()
+var intent = new ReservationIntent(sku, new RequestedUnits(2));
+intent.sku()
+intent.units().value()
+new ReservationIntent(sku, null)
+new RequestedUnits(0)
+new StockUnits(0)
+new StockUnits(-1)
+intent.equals(new ReservationIntent(new Sku("SKU-42"), new RequestedUnits(2)))
+new InventoryInput(sku, new StockUnits(0))
+new ReservationIntent(sku, new RequestedUnits(3))
+
+
+Verified course plan date: 2026-11-04

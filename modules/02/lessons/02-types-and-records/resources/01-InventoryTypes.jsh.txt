@@ -1,0 +1,41 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 2: Types and records
+Resource: InventoryTypes.jsh
+Purpose: Runnable JShell record definitions used in the lesson.
+
+record Sku(String value) {
+    Sku {
+        if (value == null || value.isBlank())
+            throw new IllegalArgumentException("sku must not be blank");
+    }
+}
+
+record StockUnits(int value) {
+    StockUnits {
+        if (value < 0)
+            throw new IllegalArgumentException("stock cannot be negative");
+    }
+}
+
+record RequestedUnits(int value) {
+    RequestedUnits {
+        if (value <= 0)
+            throw new IllegalArgumentException("requested units must be positive");
+    }
+}
+
+record InventoryInput(Sku sku, StockUnits onHand) {
+    InventoryInput {
+        java.util.Objects.requireNonNull(sku, "sku is required");
+        java.util.Objects.requireNonNull(onHand, "onHand is required");
+    }
+}
+
+record ReservationIntent(Sku sku, RequestedUnits units) {
+    ReservationIntent {
+        java.util.Objects.requireNonNull(sku, "sku is required");
+        java.util.Objects.requireNonNull(units, "units is required");
+    }
+}
+
+
+Verified course plan date: 2026-11-04

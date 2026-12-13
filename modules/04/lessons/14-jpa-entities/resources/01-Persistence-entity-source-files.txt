@@ -1,0 +1,208 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 14: JPA entities
+Resource: Persistence entity source files
+Purpose: Complete Maven dependency and Java source for the three-entity mapping demonstrated in the lesson.
+
+Use com.example.inventory.persistence when the Spring Boot application is in com.example.inventory. If your existing application uses another root package, substitute that package consistently and place these classes beneath it.
+
+pom.xml — add inside the existing <dependencies> section if absent:
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>
+
+src/main/java/com/example/inventory/persistence/InventoryItem.java
+package com.example.inventory.persistence;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "inventory_item")
+public class InventoryItem {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 64)
+    private String sku;
+
+    @Column(name = "on_hand", nullable = false)
+    private int onHand;
+
+    protected InventoryItem() {
+    }
+
+    public InventoryItem(String sku, int onHand) {
+        this.sku = sku;
+        this.onHand = onHand;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public int getOnHand() {
+        return onHand;
+    }
+}
+
+src/main/java/com/example/inventory/persistence/ReservationStatus.java
+package com.example.inventory.persistence;
+
+public enum ReservationStatus {
+    CREATED,
+    CANCELLED
+}
+
+src/main/java/com/example/inventory/persistence/Reservation.java
+package com.example.inventory.persistence;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "reservation")
+public class Reservation {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "inventory_item_id", nullable = false)
+    private InventoryItem item;
+
+    @Column(name = "customer_id", nullable = false, length = 100)
+    private String customerId;
+
+    @Column(nullable = false)
+    private int quantity;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 24)
+    private ReservationStatus status;
+
+    protected Reservation() {
+    }
+
+    public Reservation(InventoryItem item, String customerId, int quantity,
+                       ReservationStatus status) {
+        this.item = item;
+        this.customerId = customerId;
+        this.quantity = quantity;
+        this.status = status;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public InventoryItem getItem() {
+        return item;
+    }
+
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public ReservationStatus getStatus() {
+        return status;
+    }
+}
+
+src/main/java/com/example/inventory/persistence/ReservationEvent.java
+package com.example.inventory.persistence;
+
+public enum ReservationEvent {
+    CREATED,
+    CANCELLED
+}
+
+src/main/java/com/example/inventory/persistence/ReservationAudit.java
+package com.example.inventory.persistence;
+
+import java.time.Instant;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "reservation_audit")
+public class ReservationAudit {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "reservation_id", nullable = false)
+    private Reservation reservation;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "event_type", nullable = false, length = 32)
+    private ReservationEvent eventType;
+
+    @Column(name = "occurred_at", nullable = false)
+    private Instant occurredAt;
+
+    protected ReservationAudit() {
+    }
+
+    public ReservationAudit(Reservation reservation, ReservationEvent eventType,
+                            Instant occurredAt) {
+        this.reservation = reservation;
+        this.eventType = eventType;
+        this.occurredAt = occurredAt;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Reservation getReservation() {
+        return reservation;
+    }
+
+    public ReservationEvent getEventType() {
+        return eventType;
+    }
+
+    public Instant getOccurredAt() {
+        return occurredAt;
+    }
+}
+
+From the Maven project root on macOS or Linux:
+./mvnw -q -DskipTests compile
+
+From the Maven project root in Windows PowerShell:
+.\mvnw.cmd -q -DskipTests compile
+
+Verified course plan date: 2026-11-04

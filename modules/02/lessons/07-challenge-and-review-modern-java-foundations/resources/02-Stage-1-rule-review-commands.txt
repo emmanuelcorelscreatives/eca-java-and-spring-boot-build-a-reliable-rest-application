@@ -1,0 +1,16 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 7: Challenge and review: Modern Java foundations
+Resource: Stage 1 rule review commands
+Purpose: Provides the repeatable commands for compiling and running the challenge from the project root.
+
+macOS or Linux:
+./mvnw -q -DskipTests compile
+java -cp target/classes com.example.inventory.InventoryRuleChallenge
+
+Windows Command Prompt or PowerShell:
+mvnw.cmd -q -DskipTests compile
+java -cp target/classes com.example.inventory.InventoryRuleChallenge
+
+Expected final summary after all required cases agree with the contract:
+Summary: 7 passed, 0 failed
+
+Verified course plan date: 2026-11-04

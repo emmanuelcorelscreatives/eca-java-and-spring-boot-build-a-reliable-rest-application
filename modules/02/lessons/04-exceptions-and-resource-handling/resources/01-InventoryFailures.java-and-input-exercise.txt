@@ -1,0 +1,64 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 4: Exceptions and resource handling
+Resource: InventoryFailures.java and input exercise
+Purpose: Complete source and input changes for the Java demonstration.
+
+Save this source as InventoryFailures.java. Save request.txt beside it and start with a single line containing 3. From that folder, run java InventoryFailures.java. The same command works in the Visual Studio Code integrated terminal on Windows, macOS, and Linux when a suitable Java Development Kit is available.
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class InventoryFailures {
+    record InventoryItem(String sku, int available) {}
+    record ReservationIntent(String sku, int quantity) {}
+
+    static class InventoryRuleException extends RuntimeException {
+        InventoryRuleException(String message) {
+            super(message);
+        }
+
+        InventoryRuleException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+    static ReservationIntent readIntent(Path path) throws IOException {
+        try (BufferedReader reader = Files.newBufferedReader(path)) {
+            String raw = reader.readLine();
+            if (raw == null || raw.isBlank()) {
+                throw new InventoryRuleException("Quantity is required");
+            }
+            try {
+                return new ReservationIntent("SKU-17", Integer.parseInt(raw.trim()));
+            } catch (NumberFormatException e) {
+                throw new InventoryRuleException("Quantity must be a whole number", e);
+            }
+        }
+    }
+
+    static InventoryItem reserve(InventoryItem item, ReservationIntent intent) {
+        if (intent.quantity() <= 0) {
+            throw new InventoryRuleException("Quantity must be positive");
+        }
+        if (intent.quantity() > item.available()) {
+            throw new InventoryRuleException("Not enough stock");
+        }
+        return new InventoryItem(item.sku(), item.available() - intent.quantity());
+    }
+
+    public static void main(String[] args) throws IOException {
+        InventoryItem item = new InventoryItem("SKU-17", 5);
+        try {
+            ReservationIntent intent = readIntent(Path.of("request.txt"));
+            InventoryItem updated = reserve(item, intent);
+            System.out.println("Remaining: " + updated.available());
+        } catch (InventoryRuleException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+    }
+}
+
+Run again after each saved change to request.txt: replace 3 with -2; replace -2 with three; then save request.txt as an empty file. For the file-opening fault, rename request.txt to request.off and run again. Restore the filename afterward. The exact exception detail for the absent file is produced by your Java run.
+
+Verified course plan date: 2026-11-04

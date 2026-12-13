@@ -1,0 +1,22 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 3: Collections and streams
+Resource: inventory-view.jsh
+Purpose: Replay the inventory collection and derived-view example in Java Shell.
+
+record InventoryItem(String sku, int available) {}
+record StockRow(String sku, int available) {}
+var inventory = new ArrayList<>(List.of(new InventoryItem("PEN-1", 5), new InventoryItem("CUP-1", 8), new InventoryItem("SOAP-1", 0), new InventoryItem("TAPE-1", 2), new InventoryItem("TOWEL-1", 3)));
+inventory
+List<StockRow> lowStockView(List<InventoryItem> items) { return items.stream().filter(item -> item.available() > 0 && item.available() <= 5).sorted(Comparator.comparing(InventoryItem::sku)).map(item -> new StockRow(item.sku(), item.available())).toList(); }
+var firstView = lowStockView(inventory);
+firstView
+inventory
+var previous = inventory.set(3, new InventoryItem("TAPE-1", 1));
+previous
+inventory.get(3)
+firstView
+var refreshedView = lowStockView(inventory);
+refreshedView
+lowStockView(List.of())
+lowStockView(List.of(new InventoryItem("EDGE-1", 5), new InventoryItem("ZERO-1", 0)))
+
+Verified course plan date: 2026-11-04

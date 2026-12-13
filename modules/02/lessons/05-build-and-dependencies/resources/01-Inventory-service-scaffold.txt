@@ -1,0 +1,143 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 5: Build and dependencies
+Resource: Inventory service scaffold
+Purpose: Provide complete project files and the Ubuntu Bash commands used in the demonstration.
+
+Run these commands from the directory where you want to create the project. You need JDK 21 and a working `mvn` command for the one-time wrapper setup.
+
+```bash
+java --version
+javac --version
+mvn --version
+mkdir -p inventory-service/src/main/java/com/example/inventory inventory-service/src/test/java/com/example/inventory
+cd inventory-service
+
+cat > pom.xml <<'EOF'
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.example</groupId>
+    <artifactId>inventory-service</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.13.4</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>3.5.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.4.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.1</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.1</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+EOF
+
+cat > src/main/java/com/example/inventory/App.java <<'EOF'
+package com.example.inventory;
+
+public class App {
+    public static void main(String[] args) {
+        System.out.println("Inventory scaffold ready");
+    }
+}
+EOF
+
+cat > src/test/java/com/example/inventory/AppTest.java <<'EOF'
+package com.example.inventory;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
+class AppTest {
+    @Test
+    void appStarts() {
+        assertDoesNotThrow(() -> App.main(new String[0]));
+    }
+}
+EOF
+
+mvn org.apache.maven.plugins:maven-wrapper-plugin:3.3.4:wrapper -Dmaven=3.9.16 -Dtype=only-script
+ls -a .mvn/wrapper mvnw mvnw.cmd
+cat .mvn/wrapper/maven-wrapper.properties
+./mvnw --version
+
+cat > README.md <<'EOF'
+# Inventory service
+
+## Build prerequisites
+Install JDK 21. The Maven wrapper selects Maven 3.9.16; a separate Maven installation is needed only to generate or regenerate the wrapper. The wrapper's first run needs access to download its Maven distribution and build dependencies.
+
+## Build from the project root
+Ubuntu, Linux, or macOS: `./mvnw clean package`
+Windows PowerShell: `.\mvnw.cmd clean package`
+
+Application Java sources: `src/main/java`.
+Test Java sources: `src/test/java`.
+Generated build output: `target`.
+
+Check `ENVIRONMENT.md` for the recorded machine, tool versions, command, and observed build result.
+EOF
+
+cat > ENVIRONMENT.md <<'EOF'
+# Build environment record
+
+Operating system and version:
+Processor architecture:
+JDK distribution and full version (`java --version`):
+Compiler version (`javac --version`):
+Bootstrap Maven version and Java line (`mvn --version`):
+Wrapper Maven version and Java line (`./mvnw --version`):
+Clean-build command: `./mvnw clean package`
+Build date:
+Observed test result:
+Observed final build result:
+Observed artifact path, if created:
+EOF
+
+cat > .gitignore <<'EOF'
+target/
+EOF
+
+./mvnw clean package
+ls -l target
+```
+
+Fill in `ENVIRONMENT.md` using your actual command output. On Windows, create the same files in an editor, generate the wrapper with the same `mvn` command in PowerShell, and use `.\mvnw.cmd --version` and `.\mvnw.cmd clean package`. Do not copy an example machine's observed versions or result.
+
+Verified course plan date: 2026-11-04

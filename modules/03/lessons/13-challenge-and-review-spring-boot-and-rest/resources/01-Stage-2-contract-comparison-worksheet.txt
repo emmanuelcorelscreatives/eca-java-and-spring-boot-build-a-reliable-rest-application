@@ -1,0 +1,23 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 13: Challenge and review: Spring Boot and REST
+Resource: Stage 2 contract comparison worksheet
+Purpose: Record the documented contract, actual responses, discrepancies, and rerun evidence without inventing observed results.
+
+Use the routes, fields, seeded SKU, and error format from your own Stage 2 service. Fill expected cells from your API documentation before sending requests. Fill observed cells only from saved responses.
+
+Service address: __________
+Contract document and version: __________
+Application revision: __________
+Seeded SKU used: __________
+
+Case | Method and path | Request file | Expected status | Expected content type and stable body fields/types | Observed status | Observed content type and body fields/types | Response file | Match? | Correction and rerun result
+Valid reservation | __________ | valid.json | __________ | __________ | __________ | __________ | valid.response.txt | __________ | __________
+Zero quantity | __________ | zero.json | __________ | __________ | __________ | __________ | zero.response.txt | __________ | __________
+Missing quantity | __________ | missing-quantity.json | __________ | __________ | __________ | __________ | missing-quantity.response.txt | __________ | __________
+Malformed JSON | __________ | malformed.json | __________ | __________ | __________ | __________ | malformed.response.txt | __________ | __________
+Wrong quantity type, if applicable | __________ | wrong-type.json | __________ | __________ | __________ | __________ | wrong-type.response.txt | __________ | __________
+Inventory before rejected request, if exposed: __________
+Inventory after rejected request, if exposed: __________
+
+For each discrepancy, retain: exact request; expected status and body; observed status and body; chosen correction and why; repeated request and response. Keep this worksheet, the contract document, request files, response files, and correction notes with the Stage 2 deliverable.
+
+Verified course plan date: 2026-11-04

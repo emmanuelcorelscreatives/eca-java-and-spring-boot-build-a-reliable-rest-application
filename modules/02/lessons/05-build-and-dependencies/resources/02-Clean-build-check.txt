@@ -1,0 +1,7 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 5: Build and dependencies
+Resource: Clean-build check
+Purpose: Keep a short, observable check alongside the environment record.
+
+From the `inventory-service` project root: (1) Confirm `java --version`, `javac --version`, and `./mvnw --version` reflect the intended JDK 21 installation; the wrapper should report Maven 3.9.16. (2) Confirm `.mvn/wrapper/maven-wrapper.properties`, `mvnw`, and `mvnw.cmd` exist. (3) Run `./mvnw clean package`, or `.\mvnw.cmd clean package` in Windows PowerShell. (4) Record the real test summary and final build status; check for `target/inventory-service-0.1.0-SNAPSHOT.jar` only after a successful build. (5) Record your actual tool output, build date, and result in `ENVIRONMENT.md`. (6) Rerun the clean-build command to check that it recreates the build output.
+
+Verified course plan date: 2026-11-04

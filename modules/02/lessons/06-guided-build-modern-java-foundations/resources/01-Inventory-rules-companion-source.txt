@@ -1,0 +1,138 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 6: Guided build: Modern Java foundations
+Resource: Inventory rules companion source
+Purpose: Complete framework-free Java files for following and rerunning the demonstrated inventory decisions in the existing Maven project.
+
+Place these files under src/main/java/com/example/inventory/. Keep the existing pom.xml and its configured Java release. If your earlier StockItem and ReservationIntent records already have these components and validation rules, keep those files rather than replacing them.
+
+FILE: StockItem.java
+package com.example.inventory;
+
+public record StockItem(String sku, int available) {
+    public StockItem {
+        if (sku == null || sku.isBlank()) {
+            throw new IllegalArgumentException("sku required");
+        }
+        if (available < 0) {
+            throw new IllegalArgumentException("available must be nonnegative");
+        }
+    }
+}
+
+FILE: ReservationIntent.java
+package com.example.inventory;
+
+public record ReservationIntent(String sku, int quantity) {
+    public ReservationIntent {
+        if (sku == null || sku.isBlank()) {
+            throw new IllegalArgumentException("sku required");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("quantity must be positive");
+        }
+    }
+}
+
+FILE: InventoryRuleException.java
+package com.example.inventory;
+
+public final class InventoryRuleException extends RuntimeException {
+    public enum Reason {
+        UNKNOWN_SKU,
+        INSUFFICIENT_STOCK
+    }
+
+    private final Reason reason;
+
+    public InventoryRuleException(Reason reason, String message) {
+        super(message);
+        this.reason = reason;
+    }
+
+    public Reason reason() {
+        return reason;
+    }
+}
+
+FILE: ReservationDecision.java
+package com.example.inventory;
+
+public record ReservationDecision(StockItem updatedStock, int reservedQuantity) {}
+
+FILE: InventoryRules.java
+package com.example.inventory;
+
+import java.util.Map;
+
+public final class InventoryRules {
+    public ReservationDecision reserve(
+            Map<String, StockItem> stockBySku,
+            ReservationIntent intent) {
+        StockItem stock = stockBySku.get(intent.sku());
+        if (stock == null) {
+            throw new InventoryRuleException(
+                    InventoryRuleException.Reason.UNKNOWN_SKU,
+                    "No stock item for " + intent.sku());
+        }
+        if (stock.available() < intent.quantity()) {
+            throw new InventoryRuleException(
+                    InventoryRuleException.Reason.INSUFFICIENT_STOCK,
+                    "Not enough stock for " + intent.sku());
+        }
+
+        StockItem updated = new StockItem(
+                stock.sku(), stock.available() - intent.quantity());
+        return new ReservationDecision(updated, intent.quantity());
+    }
+}
+
+FILE: InventoryExample.java
+package com.example.inventory;
+
+import java.util.Map;
+
+public final class InventoryExample {
+    public static void main(String[] args) {
+        Map<String, StockItem> startingStock = Map.of(
+                "PEN-01", new StockItem("PEN-01", 8));
+        InventoryRules rules = new InventoryRules();
+
+        ReservationDecision first = rules.reserve(
+                startingStock, new ReservationIntent("PEN-01", 3));
+        System.out.println("First: reserved=" + first.reservedQuantity()
+                + ", remaining=" + first.updatedStock().available());
+        System.out.println("Source stock: "
+                + startingStock.get("PEN-01").available());
+
+        Map<String, StockItem> afterFirst = Map.of(
+                "PEN-01", first.updatedStock());
+        ReservationDecision second = rules.reserve(
+                afterFirst, new ReservationIntent("PEN-01", 4));
+        System.out.println("Second: reserved=" + second.reservedQuantity()
+                + ", remaining=" + second.updatedStock().available());
+
+        Map<String, StockItem> afterSecond = Map.of(
+                "PEN-01", second.updatedStock());
+        showFailure(rules, afterSecond, new ReservationIntent("PEN-01", 2));
+        showFailure(rules, afterSecond, new ReservationIntent("MUG-02", 1));
+    }
+
+    private static void showFailure(
+            InventoryRules rules,
+            Map<String, StockItem> stockBySku,
+            ReservationIntent intent) {
+        try {
+            ReservationDecision decision = rules.reserve(stockBySku, intent);
+            System.out.println("Unexpected acceptance: " + decision);
+        } catch (InventoryRuleException e) {
+            System.out.println("Rejected: " + e.reason());
+        }
+    }
+}
+
+From the directory containing pom.xml, run:
+mvn compile
+java -cp target/classes com.example.inventory.InventoryExample
+
+Compare your actual output with the inputs: 8 minus 3 leaves 5; 5 minus 4 leaves 1; the starting map still contains 8. A request for 2 against 1 available should be rejected as INSUFFICIENT_STOCK, and MUG-02 should be rejected as UNKNOWN_SKU.
+
+Verified course plan date: 2026-11-04

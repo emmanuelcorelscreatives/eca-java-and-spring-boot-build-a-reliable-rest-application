@@ -1,0 +1,36 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 16: Schema migrations
+Resource: Migration verification record
+Purpose: Provide spaces to retain observations from the clean, upgrade, and rerun paths without supplying invented results.
+
+Project revision or commit: __________
+V1 file path: __________
+V2 file path: __________
+
+inventory_prior after V1
+History versions and success values observed: __________
+Tables observed: __________
+
+inventory_prior after V2
+History versions and installed order observed: __________
+audit_event definition inspected: __________
+
+inventory_clean after applying both files
+History versions and installed order observed: __________
+Tables observed: __________
+
+After rerunning migrate on both databases
+inventory_prior history row count and versions: __________
+inventory_clean history row count and versions: __________
+
+Validation
+inventory_prior command result: __________
+inventory_clean command result: __________
+
+Saved evidence files:
+evidence/migration-prior-history.txt
+evidence/migration-clean-history.txt
+
+Comparison of intended table definitions between databases: __________
+Any discrepancy to investigate before proceeding: __________
+
+Verified course plan date: 2026-11-04

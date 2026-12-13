@@ -1,0 +1,34 @@
+Java and Spring Boot: Build a Reliable REST Application — Lesson 17: Transaction boundaries
+Resource: Reservation transaction boundary
+Purpose: Adapt the two-write service boundary to the mapped entities and existing quantity rule.
+
+Example assumes StockItem, Reservation, InventoryRepository, and ReservationRepository already exist. Match the names and constructor to your mapped entities; keep your existing decrease rule. Both repositories must use the same PostgreSQL transaction manager.
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class ReservationService {
+    private final InventoryRepository inventoryRepository;
+    private final ReservationRepository reservationRepository;
+
+    public ReservationService(InventoryRepository inventoryRepository,
+                              ReservationRepository reservationRepository) {
+        this.inventoryRepository = inventoryRepository;
+        this.reservationRepository = reservationRepository;
+    }
+
+    @Transactional
+    public Reservation reserve(long itemId, int quantity) {
+        StockItem item = inventoryRepository.findById(itemId)
+            .orElseThrow(() -> new IllegalArgumentException("Item not found"));
+        item.decrease(quantity); // Existing inventory rule.
+        inventoryRepository.saveAndFlush(item);
+        return reservationRepository.saveAndFlush(
+            new Reservation(item, quantity));
+    }
+}
+
+The explicit stock flush makes the order visible in the failure probe; it is not a commit. Do not catch and suppress a reservation-write failure inside reserve.
+
+Verified course plan date: 2026-11-04
